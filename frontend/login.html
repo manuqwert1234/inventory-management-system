@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Inventory Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 20px;
+        }
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .login-logo {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background-color: #0d6efd;
+            color: white;
+            font-size: 40px;
+        }
+        .form-control:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
+    </style>
+</head>
+<body class="text-center">
+    <div class="login-container">
+        <div class="login-logo">
+            <i class="bi bi-box-seam"></i>
+        </div>
+        
+        <h1 class="h3 mb-4">Inventory Management</h1>
+        
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <h5 class="card-title mb-4">Sign In</h5>
+                
+                <form id="loginForm">
+                    <div class="form-floating mb-3">
+                        <input type="text" class="form-control" id="username" placeholder="Username" required>
+                        <label for="username">Username</label>
+                    </div>
+                    
+                    <div class="form-floating mb-4">
+                        <input type="password" class="form-control" id="password" placeholder="Password" required>
+                        <label for="password">Password</label>
+                    </div>
+                    
+                    <button class="btn btn-primary w-100 py-2 mb-3" type="submit" id="loginButton">
+                        <span id="loginText">Sign in</span>
+                        <span id="loginSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+                    </button>
+                    
+                    <div id="loginError" class="alert alert-danger d-none" role="alert"></div>
+                </form>
+                
+                <p class="text-muted mt-3 mb-0">
+                    <small>Default: admin / admin123</small>
+                </p>
+            </div>
+        </div>
+        
+        <p class="mt-4 text-muted">
+            &copy; 2023 Inventory Management System
+        </p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if already logged in
+            if (localStorage.getItem('auth_token')) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const loginForm = document.getElementById('loginForm');
+            const loginButton = document.getElementById('loginButton');
+            const loginText = document.getElementById('loginText');
+            const loginSpinner = document.getElementById('loginSpinner');
+            const loginError = document.getElementById('loginError');
+
+            loginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                
+                // Show loading state
+                loginButton.disabled = true;
+                loginText.textContent = 'Signing in...';
+                loginSpinner.classList.remove('d-none');
+                loginError.classList.add('d-none');
+                
+                try {
+                    // Use the apiService for consistent API calls
+                    const apiService = new ApiService();
+                    const response = await apiService.login(username, password);
+                    
+                    // Store token and redirect if login is successful
+                    apiService.setAuthToken(response.access_token);
+                    window.location.href = 'index.html';
+                    
+                } catch (error) {
+                    console.error('Login error:', error);
+                    loginError.textContent = error.message || 'Login failed. Please try again.';
+                    loginError.classList.remove('d-none');
+                    
+                    // Reset form state
+                    loginButton.disabled = false;
+                    loginText.textContent = 'Sign in';
+                    loginSpinner.classList.add('d-none');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Reports Fix</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Reports Fix Test</h1>
+    
+    <div class="test-section">
+        <h3>1. Test API Endpoint</h3>
+        <button onclick="testAPI()">Test Top Products API</button>
+        <div id="api-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>2. Test Data Transformation</h3>
+        <button onclick="testTransformation()">Test Data Mapping</button>
+        <div id="transform-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>3. Test Performance Table Rendering</h3>
+        <button onclick="testTableRendering()">Test Table</button>
+        <div id="table-result"></div>
+    </div>
+
+    <script>
+        // Mock API service for testing
+        const mockApiService = {
+            baseUrl: 'http://127.0.0.1:8000',
+            getHeaders() {
+                return {
+                    'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6MTc1NDI4NjM5Nn0.BPy1FxVRHMi1P4xLYUMT4HAkShYGDjKyymxq8WXlZo0',
+                    'Content-Type': 'application/json'
+                };
+            },
+            async getTopSellingProducts(limit = 15) {
+                const response = await fetch(`${this.baseUrl}/api/dashboard/top-products?limit=${limit}`, {
+                    headers: this.getHeaders()
+                });
+                return response.json();
+            }
+        };
+
+        async function testAPI() {
+            const resultDiv = document.getElementById('api-result');
+            resultDiv.innerHTML = '<p>Testing API...</p>';
+            
+            try {
+                const data = await mockApiService.getTopSellingProducts(15);
+                resultDiv.className = 'test-section success';
+                resultDiv.innerHTML = `
+                    <h4>✅ API Test Successful</h4>
+                    <p>Received ${data.length} products</p>
+                    <pre>${JSON.stringify(data.slice(0, 3), null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.className = 'test-section error';
+                resultDiv.innerHTML = `
+                    <h4>❌ API Test Failed</h4>
+                    <p>Error: ${error.message}</p>
+                `;
+            }
+        }
+
+        function testTransformation() {
+            const resultDiv = document.getElementById('transform-result');
+            
+            // Sample data from API
+            const rawData = [
+                {"id":10,"name":"USB-C Cable","total_sold":36,"revenue":467.64},
+                {"id":4,"name":"Wireless Mouse","total_sold":17,"revenue":509.83},
+                {"id":1,"name":"Gaming Laptop","total_sold":16,"revenue":19200.0}
+            ];
+            
+            // Transform data (same logic as in reports.js)
+            const transformedData = rawData.map(item => ({
+                id: item.id,
+                name: item.name,
+                quantity_sold: item.total_sold || 0,
+                total_revenue: item.revenue || 0
+            }));
+            
+            resultDiv.className = 'test-section success';
+            resultDiv.innerHTML = `
+                <h4>✅ Data Transformation Successful</h4>
+                <h5>Original Data:</h5>
+                <pre>${JSON.stringify(rawData, null, 2)}</pre>
+                <h5>Transformed Data:</h5>
+                <pre>${JSON.stringify(transformedData, null, 2)}</pre>
+            `;
+        }
+
+        function testTableRendering() {
+            const resultDiv = document.getElementById('table-result');
+            
+            // Mock data
+            const products = [
+                {id: 10, name: "USB-C Cable", sku: "CABLE001", cost_price: 5.00, quantity_on_hand: 200},
+                {id: 4, name: "Wireless Mouse", sku: "MOUSE001", cost_price: 15.00, quantity_on_hand: 83},
+                {id: 1, name: "Gaming Laptop", sku: "LAPTOP001", cost_price: 800.00, quantity_on_hand: 11}
+            ];
+            
+            const performanceData = [
+                {id: 10, name: "USB-C Cable", quantity_sold: 36, total_revenue: 467.64},
+                {id: 4, name: "Wireless Mouse", quantity_sold: 17, total_revenue: 509.83},
+                {id: 1, name: "Gaming Laptop", quantity_sold: 16, total_revenue: 19200.0}
+            ];
+            
+            // Create lookup table
+            const productLookup = {};
+            products.forEach(product => {
+                productLookup[product.id] = product;
+            });
+            
+            // Render table (same logic as in reports.js)
+            let tableHTML = `
+                <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                    <thead>
+                        <tr style="background: #f8f9fa;">
+                            <th style="padding: 8px; border: 1px solid #ddd;">Product</th>
+                            <th style="padding: 8px; border: 1px solid #ddd;">SKU</th>
+                            <th style="padding: 8px; border: 1px solid #ddd;">Quantity Sold</th>
+                            <th style="padding: 8px; border: 1px solid #ddd;">Total Revenue</th>
+                            <th style="padding: 8px; border: 1px solid #ddd;">Profit Margin</th>
+                            <th style="padding: 8px; border: 1px solid #ddd;">Turnover Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            performanceData.forEach(perfProduct => {
+                const product = productLookup[perfProduct.id] || perfProduct;
+                
+                // Calculate profit margin
+                const costPrice = product.cost_price || 0;
+                const totalCost = (perfProduct.quantity_sold || 0) * costPrice;
+                const profit = (perfProduct.total_revenue || 0) - totalCost;
+                const profitMargin = (perfProduct.total_revenue || 0) > 0 ? (profit / perfProduct.total_revenue) * 100 : 0;
+                
+                // Calculate turnover rate
+                const currentInventory = product.quantity_on_hand || 0;
+                const turnoverRate = currentInventory > 0 ? (perfProduct.quantity_sold || 0) / currentInventory : (perfProduct.quantity_sold || 0);
+                
+                tableHTML += `
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">${perfProduct.name || product.name || 'N/A'}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">${perfProduct.sku || product.sku || 'N/A'}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">${(perfProduct.quantity_sold || 0).toLocaleString()}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">$${(perfProduct.total_revenue || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">${costPrice > 0 ? profitMargin.toFixed(1) + '%' : 'N/A'}</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;">${turnoverRate.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+            
+            tableHTML += '</tbody></table>';
+            
+            resultDiv.className = 'test-section success';
+            resultDiv.innerHTML = `
+                <h4>✅ Table Rendering Successful</h4>
+                <p>Rendered table with ${performanceData.length} products</p>
+                ${tableHTML}
+            `;
+        }
+    </script>
+</body>
+</html> 

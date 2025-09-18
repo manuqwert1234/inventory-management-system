@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Inventory Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="css/styles.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Login View -->
+    <div id="login-view" class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-4">
+                <div class="card shadow">
+                    <div class="card-body p-4">
+                        <h2 class="text-center mb-4">Login</h2>
+                        <form id="login-form">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Username</label>
+                                <input type="text" class="form-control" id="username" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Password</label>
+                                <input type="password" class="form-control" id="password" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Login</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application View (initially hidden) -->
+    <div id="app-view" class="d-none">
+        <!-- Navigation -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#">Inventory System</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link active dashboard-link" href="#" data-view="dashboard">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link inventory-link" href="#" data-view="inventory">Inventory</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link sales-link" href="#" data-view="sales">Sales</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link reports-link" href="#" data-view="reports">Reports</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link ml-analytics-link" href="#" data-view="ml-analytics">
+                                <i class="bi bi-brain"></i> ML Analytics
+                            </a>
+                        </li>
+                    </ul>
+                    <ul class="navbar-nav">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle me-1"></i> <span id="username-display">Admin</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="#" id="profile-link">Profile</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" id="logout-link">Logout</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="container-fluid py-4">
+            <!-- Dashboard View -->
+            <div id="dashboard-view">
+                <h2 class="mb-4">Dashboard</h2>
+                
+                <!-- KPI Cards -->
+                <div class="row mb-4" id="kpi-cards">
+                    <div class="col-md-3 mb-4">
+                        <div class="card text-white bg-primary h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">Total Products</h5>
+                                <h2 class="display-6" id="total-products">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="card text-white bg-success h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">Inventory Value</h5>
+                                <h2 class="display-6" id="inventory-value">$0</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="card text-white bg-info h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">30-Day Revenue</h5>
+                                <h2 class="display-6" id="revenue-30days">$0</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="card text-white bg-warning h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">Low Stock Items</h5>
+                                <h2 class="display-6" id="low-stock-count">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="row mb-4">
+                    <div class="col-md-8 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">Sales Over Time (30 Days)</h5>
+                                <canvas id="sales-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">Top Selling Products (90 Days)</h5>
+                                <canvas id="top-products-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Low Stock Alerts -->
+                <div class="card mb-4">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0">Low Stock Alerts</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="low-stock-table">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>SKU</th>
+                                        <th>Current Stock</th>
+                                        <th>Days Until Depletion</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="low-stock-items">
+                                    <!-- Low stock items will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Management View (initially hidden) -->
+            <div id="inventory-view" class="d-none">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Inventory Management</h2>
+                    <button class="btn btn-primary" id="add-product-btn">
+                        <i class="bi bi-plus-lg me-1"></i> Add Product
+                    </button>
+                </div>
+
+                <!-- Product Table -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="inventory-table">
+                                <thead>
+                                    <tr>
+                                        <th>SKU</th>
+                                        <th>Product Name</th>
+                                        <th>Quantity</th>
+                                        <th>Cost Price</th>
+                                        <th>Selling Price</th>
+                                        <th>Supplier</th>
+                                        <th>Last Updated</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventory-items">
+                                    <!-- Inventory items will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sales View (initially hidden) -->
+            <div id="sales-view" class="d-none">
+                <h2 class="mb-4">Record Sale</h2>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <h5 class="card-title">New Sale</h5>
+                                <form id="sale-form">
+                                    <div class="mb-3">
+                                        <label for="sale-product" class="form-label">Product</label>
+                                        <select class="form-select" id="sale-product" required>
+                                            <option value="" selected disabled>Select a product</option>
+                                            <!-- Products will be populated here -->
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="sale-quantity" class="form-label">Quantity</label>
+                                        <input type="number" class="form-control" id="sale-quantity" min="1" value="1" required>
+                                    </div>
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="bi bi-cart-check me-1"></i> Record Sale
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Recent Sales</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-sm" id="recent-sales-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>Product</th>
+                                                <th>Qty</th>
+                                                <th>Amount</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="recent-sales">
+                                            <!-- Recent sales will be populated here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports View (initially hidden) -->
+            <div id="reports-view" class="d-none">
+                <h2 class="mb-4">Reports & Analytics</h2>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Inventory Value by Product</h5>
+                                <canvas id="inventory-value-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Stock Levels</h5>
+                                <canvas id="stock-levels-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Product Performance</h5>
+                        <div class="table-responsive">
+                            <table class="table" id="product-performance-table">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>SKU</th>
+                                        <th>Quantity Sold</th>
+                                        <th>Total Revenue</th>
+                                        <th>Profit Margin</th>
+                                        <th>Turnover Rate</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="product-performance-data">
+                                    <!-- Product performance data will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ML Analytics View (initially hidden) -->
+            <div id="ml-analytics-view" class="d-none">
+                <div class="row">
+                    <div class="col-12">
+                        <h2 class="mb-4">
+                            <i class="bi bi-brain"></i> ML Analytics Dashboard
+                        </h2>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <!-- Sidebar -->
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="bi bi-gear"></i> ML Models</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="list-group">
+                                    <button class="list-group-item list-group-item-action active" onclick="showMLModel('timeSeries')">
+                                        <i class="bi bi-graph-up"></i> Time Series Forecasting
+                                    </button>
+                                    <button class="list-group-item list-group-item-action" onclick="showMLModel('demandPrediction')">
+                                        <i class="bi bi-bar-chart"></i> Demand Prediction
+                                    </button>
+                                    <button class="list-group-item list-group-item-action" onclick="showMLModel('anomalyDetection')">
+                                        <i class="bi bi-exclamation-triangle"></i> Anomaly Detection
+                                    </button>
+                                    <button class="list-group-item list-group-item-action" onclick="showMLModel('recommendations')">
+                                        <i class="bi bi-lightbulb"></i> Smart Recommendations
+                                    </button>
+                                    <button class="list-group-item list-group-item-action" onclick="showMLModel('classification')">
+                                        <i class="bi bi-tags"></i> Product Classification
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Model Status -->
+                        <div class="card mt-3">
+                            <div class="card-header">
+                                <h6><i class="bi bi-info-circle"></i> Model Status</h6>
+                            </div>
+                            <div class="card-body">
+                                <div id="ml-model-status">
+                                    <div class="alert alert-info">
+                                        <i class="bi bi-arrow-clockwise"></i> Loading models...
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Content Area -->
+                    <div class="col-md-9">
+                        <!-- Time Series Forecasting -->
+                        <div id="ml-timeSeries" class="ml-model-section">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h4><i class="bi bi-graph-up"></i> Time Series Forecasting (ARIMA)</h4>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label>Product:</label>
+                                                <select id="timeSeriesProduct" class="form-control">
+                                                    <option value="">Loading products...</option>
+                                                </select>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label>Forecast Period (days):</label>
+                                                <input type="number" id="forecastPeriod" class="form-control" value="30" min="7" max="90">
+                                            </div>
+                                            <button class="btn btn-primary" onclick="runMLTimeSeriesForecast()">
+                                                <i class="bi bi-play"></i> Run Forecast
+                                            </button>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="alert alert-info">
+                                                <h6>ARIMA Model Details:</h6>
+                                                <ul>
+                                                    <li>Auto-Regressive (AR) component</li>
+                                                    <li>Integrated (I) differencing</li>
+                                                    <li>Moving Average (MA) component</li>
+                                                    <li>Best for seasonal patterns</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4">
+                                        <canvas id="timeSeriesChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Demand Prediction -->
+                        <div id="ml-demandPrediction" class="ml-model-section d-none">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h4><i class="bi bi-bar-chart"></i> Demand Prediction (Linear Regression)</h4>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label>Select Product:</label>
+                                                <select id="demandProduct" class="form-control">
+                                                    <option value="">Select a product...</option>
+                                                </select>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label>Prediction Horizon (weeks):</label>
+                                                <input type="number" id="predictionHorizon" class="form-control" value="4" min="1" max="12">
+                                            </div>
+                                            <button class="btn btn-success" onclick="runMLDemandPrediction()">
+                                                <i class="bi bi-bar-chart"></i> Predict Demand
+                                            </button>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="alert alert-success">
+                                                <h6>Linear Regression Features:</h6>
+                                                <ul>
+                                                    <li>Historical sales volume</li>
+                                                    <li>Seasonal patterns</li>
+                                                    <li>Price elasticity</li>
+                                                    <li>Market trends</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4">
+                                        <canvas id="demandChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Anomaly Detection -->
+                        <div id="ml-anomalyDetection" class="ml-model-section d-none">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h4><i class="bi bi-exclamation-triangle"></i> Anomaly Detection (Isolation Forest)</h4>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label>Detection Sensitivity:</label>
+                                                <select id="anomalySensitivity" class="form-control">
+                                                    <option value="0.1">High (0.1)</option>
+                                                    <option value="0.05" selected>Medium (0.05)</option>
+                                                    <option value="0.01">Low (0.01)</option>
+                                                </select>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label>Time Window (days):</label>
+                                                <input type="number" id="anomalyWindow" class="form-control" value="30" min="7" max="90">
+                                            </div>
+                                            <button class="btn btn-warning" onclick="runMLAnomalyDetection()">
+                                                <i class="bi bi-search"></i> Detect Anomalies
+                                            </button>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="alert alert-warning">
+                                                <h6>Anomaly Detection Features:</h6>
+                                                <ul>
+                                                    <li>Unusual sales spikes</li>
+                                                    <li>Abnormal inventory changes</li>
+                                                    <li>Price anomalies</li>
+                                                    <li>Seasonal deviations</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4">
+                                        <div id="anomalyResults"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Smart Recommendations -->
+                        <div id="ml-recommendations" class="ml-model-section d-none">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h4><i class="bi bi-lightbulb"></i> Smart Recommendations (Collaborative Filtering)</h4>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label>Recommendation Type:</label>
+                                                <select id="recommendationType" class="form-control">
+                                                    <option value="reorder">Reorder Suggestions</option>
+                                                    <option value="cross_sell">Cross-Sell Opportunities</option>
+                                                    <option value="pricing">Pricing Optimization</option>
+                                                    <option value="inventory">Inventory Optimization</option>
+                                                </select>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label>Confidence Threshold:</label>
+                                                <input type="range" id="confidenceThreshold" class="form-control-range" min="0.5" max="0.95" step="0.05" value="0.7">
+                                                <span id="confidenceValue">0.7</span>
+                                            </div>
+                                            <button class="btn btn-info" onclick="runMLRecommendations()">
+                                                <i class="bi bi-magic"></i> Generate Recommendations
+                                            </button>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="alert alert-info">
+                                                <h6>Recommendation Engine:</h6>
+                                                <ul>
+                                                    <li>User behavior patterns</li>
+                                                    <li>Product associations</li>
+                                                    <li>Market basket analysis</li>
+                                                    <li>Predictive scoring</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4">
+                                        <div id="recommendationResults"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product Classification -->
+                        <div id="ml-classification" class="ml-model-section d-none">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h4><i class="bi bi-tags"></i> Product Classification (K-Means Clustering)</h4>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label>Number of Clusters:</label>
+                                                <input type="number" id="clusterCount" class="form-control" value="5" min="2" max="10">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label>Classification Features:</label>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="featureSales" checked>
+                                                    <label class="form-check-label" for="featureSales">Sales Volume</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="featurePrice" checked>
+                                                    <label class="form-check-label" for="featurePrice">Price Range</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="featureSeasonality" checked>
+                                                    <label class="form-check-label" for="featureSeasonality">Seasonality</label>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-secondary" onclick="runMLClassification()">
+                                                <i class="bi bi-diagram-3"></i> Classify Products
+                                            </button>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="alert alert-secondary">
+                                                <h6>Classification Features:</h6>
+                                                <ul>
+                                                    <li>Demand patterns</li>
+                                                    <li>Price sensitivity</li>
+                                                    <li>Seasonal behavior</li>
+                                                    <li>Inventory turnover</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4">
+                                        <canvas id="classificationChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div class="modal fade" id="product-modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="product-modal-title">Add New Product</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="product-form">
+                    <div class="modal-body">
+                        <input type="hidden" id="product-id">
+                        <div class="mb-3">
+                            <label for="product-sku" class="form-label">SKU <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="product-sku" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="product-name" class="form-label">Product Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="product-name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="product-description" class="form-label">Description</label>
+                            <textarea class="form-control" id="product-description" rows="2"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="product-quantity" class="form-label">Quantity <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="product-quantity" min="0" value="0" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="product-supplier" class="form-label">Supplier</label>
+                                <input type="text" class="form-control" id="product-supplier">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="product-cost" class="form-label">Cost Price <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" id="product-cost" min="0" step="0.01" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="product-price" class="form-label">Selling Price <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" id="product-price" min="0" step="0.01" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <strong class="me-auto" id="toast-title">Notification</strong>
+                <small>Just now</small>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body" id="toast-message">
+                Operation completed successfully.
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Application Scripts (Load in dependency order) -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/dashboard-charts.js"></script>
+    <script src="js/inventory.js"></script>
+    <script src="js/inventory-table.js"></script>
+    <script src="js/sales.js"></script>
+    <script src="js/reports.js"></script>
+    <script src="js/ml-analytics-integrated.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

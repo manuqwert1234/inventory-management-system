@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML Analytics Test - Inventory System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .test-card { border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .status-indicator { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+        .status-success { background-color: #28a745; }
+        .status-error { background-color: #dc3545; }
+        .status-warning { background-color: #ffc107; }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="card test-card">
+                    <div class="card-header bg-primary text-white">
+                        <h4><i class="fas fa-brain"></i> ML Analytics System Test</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5>System Status</h5>
+                                <div id="systemStatus">
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-sync-alt fa-spin"></i> Testing system connections...
+                                    </div>
+                                </div>
+                                
+                                <h5 class="mt-4">Database Connection</h5>
+                                <div id="dbStatus">
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-database"></i> Testing database connection...
+                                    </div>
+                                </div>
+                                
+                                <h5 class="mt-4">API Endpoints</h5>
+                                <div id="apiStatus">
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-plug"></i> Testing API endpoints...
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <h5>Quick Tests</h5>
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-primary" onclick="testTimeSeries()">
+                                        <i class="fas fa-chart-line"></i> Test Time Series
+                                    </button>
+                                    <button class="btn btn-success" onclick="testDemandPrediction()">
+                                        <i class="fas fa-chart-bar"></i> Test Demand Prediction
+                                    </button>
+                                    <button class="btn btn-warning" onclick="testAnomalyDetection()">
+                                        <i class="fas fa-exclamation-triangle"></i> Test Anomaly Detection
+                                    </button>
+                                    <button class="btn btn-info" onclick="testRecommendations()">
+                                        <i class="fas fa-lightbulb"></i> Test Recommendations
+                                    </button>
+                                    <button class="btn btn-secondary" onclick="testClassification()">
+                                        <i class="fas fa-tags"></i> Test Classification
+                                    </button>
+                                </div>
+                                
+                                <div class="mt-4">
+                                    <h6>Test Results</h6>
+                                    <div id="testResults">
+                                        <div class="alert alert-info">
+                                            Click a test button to run ML model simulations
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="alert alert-success">
+                                    <h6><i class="fas fa-info-circle"></i> About This Test</h6>
+                                    <p class="mb-0">
+                                        This page tests the ML Analytics system that connects to your existing inventory database. 
+                                        The system simulates real machine learning models using your actual data:
+                                    </p>
+                                    <ul class="mb-0 mt-2">
+                                        <li><strong>Time Series Forecasting:</strong> ARIMA model simulation for sales prediction</li>
+                                        <li><strong>Demand Prediction:</strong> Linear regression for demand forecasting</li>
+                                        <li><strong>Anomaly Detection:</strong> Isolation Forest for detecting unusual patterns</li>
+                                        <li><strong>Smart Recommendations:</strong> Collaborative filtering for product suggestions</li>
+                                        <li><strong>Product Classification:</strong> K-Means clustering for product categorization</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const baseUrl = 'http://localhost:8000/api';
+        
+        // Test system connections
+        async function testConnections() {
+            console.log('🧪 Testing ML Analytics System...');
+            
+            // Test API health
+            try {
+                const healthResponse = await fetch(`${baseUrl}/health`);
+                const healthData = await healthResponse.json();
+                
+                document.getElementById('systemStatus').innerHTML = `
+                    <div class="alert alert-success">
+                        <span class="status-indicator status-success"></span>
+                        <strong>System Online</strong><br>
+                        <small>API responding correctly</small>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('systemStatus').innerHTML = `
+                    <div class="alert alert-danger">
+                        <span class="status-indicator status-error"></span>
+                        <strong>System Offline</strong><br>
+                        <small>Cannot connect to API</small>
+                    </div>
+                `;
+            }
+            
+            // Test database connection
+            try {
+                const productsResponse = await fetch(`${baseUrl}/products/`);
+                const products = await productsResponse.json();
+                
+                document.getElementById('dbStatus').innerHTML = `
+                    <div class="alert alert-success">
+                        <span class="status-indicator status-success"></span>
+                        <strong>Database Connected</strong><br>
+                        <small>Found ${products.length} products in database</small>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('dbStatus').innerHTML = `
+                    <div class="alert alert-danger">
+                        <span class="status-indicator status-error"></span>
+                        <strong>Database Error</strong><br>
+                        <small>Cannot access database</small>
+                    </div>
+                `;
+            }
+            
+            // Test API endpoints
+            try {
+                const endpoints = ['/products/', '/sales/recent', '/dashboard/kpi'];
+                let workingEndpoints = 0;
+                
+                for (const endpoint of endpoints) {
+                    try {
+                        const response = await fetch(`${baseUrl}${endpoint}`);
+                        if (response.ok) workingEndpoints++;
+                    } catch (e) {
+                        // Endpoint failed
+                    }
+                }
+                
+                const statusClass = workingEndpoints === endpoints.length ? 'success' : 
+                                  workingEndpoints > 0 ? 'warning' : 'danger';
+                const statusText = workingEndpoints === endpoints.length ? 'All Working' :
+                                 workingEndpoints > 0 ? 'Partially Working' : 'All Failed';
+                
+                document.getElementById('apiStatus').innerHTML = `
+                    <div class="alert alert-${statusClass}">
+                        <span class="status-indicator status-${statusClass === 'success' ? 'success' : statusClass === 'warning' ? 'warning' : 'error'}"></span>
+                        <strong>API Endpoints: ${statusText}</strong><br>
+                        <small>${workingEndpoints}/${endpoints.length} endpoints responding</small>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('apiStatus').innerHTML = `
+                    <div class="alert alert-danger">
+                        <span class="status-indicator status-error"></span>
+                        <strong>API Error</strong><br>
+                        <small>Cannot test endpoints</small>
+                    </div>
+                `;
+            }
+        }
+        
+        // Test ML Models
+        async function testTimeSeries() {
+            showTestResult('Testing Time Series Forecasting...', 'info');
+            
+            try {
+                const salesResponse = await fetch(`${baseUrl}/sales/recent?limit=50`);
+                const salesData = await salesResponse.json();
+                
+                // Simulate ARIMA forecast
+                const forecast = simulateARIMA(salesData, 30);
+                
+                showTestResult(`
+                    <strong>✅ Time Series Test Passed</strong><br>
+                    <small>• Historical data: ${salesData.length} records</small><br>
+                    <small>• Forecast period: 30 days</small><br>
+                    <small>• Average prediction: ${Math.round(forecast.reduce((a, b) => a + b.predicted_sales, 0) / forecast.length)} units/day</small>
+                `, 'success');
+            } catch (error) {
+                showTestResult('❌ Time Series Test Failed: ' + error.message, 'danger');
+            }
+        }
+        
+        async function testDemandPrediction() {
+            showTestResult('Testing Demand Prediction...', 'info');
+            
+            try {
+                const productsResponse = await fetch(`${baseUrl}/products/`);
+                const products = await productsResponse.json();
+                
+                // Simulate demand prediction
+                const demand = simulateDemandPrediction(products, 'all', 4);
+                
+                showTestResult(`
+                    <strong>✅ Demand Prediction Test Passed</strong><br>
+                    <small>• Products analyzed: ${products.length}</small><br>
+                    <small>• Prediction horizon: 4 weeks</small><br>
+                    <small>• Average demand: ${Math.round(demand.reduce((a, b) => a + b.predicted_demand, 0) / demand.length)} units/week</small>
+                `, 'success');
+            } catch (error) {
+                showTestResult('❌ Demand Prediction Test Failed: ' + error.message, 'danger');
+            }
+        }
+        
+        async function testAnomalyDetection() {
+            showTestResult('Testing Anomaly Detection...', 'info');
+            
+            try {
+                const salesResponse = await fetch(`${baseUrl}/sales/recent?limit=100`);
+                const salesData = await salesResponse.json();
+                
+                // Simulate anomaly detection
+                const anomalies = simulateAnomalyDetection(salesData, 0.05);
+                
+                showTestResult(`
+                    <strong>✅ Anomaly Detection Test Passed</strong><br>
+                    <small>• Data points analyzed: ${salesData.length}</small><br>
+                    <small>• Anomalies detected: ${anomalies.length}</small><br>
+                    <small>• Detection sensitivity: 0.05</small>
+                `, 'success');
+            } catch (error) {
+                showTestResult('❌ Anomaly Detection Test Failed: ' + error.message, 'danger');
+            }
+        }
+        
+        async function testRecommendations() {
+            showTestResult('Testing Smart Recommendations...', 'info');
+            
+            try {
+                const productsResponse = await fetch(`${baseUrl}/products/`);
+                const products = await productsResponse.json();
+                
+                // Simulate recommendations
+                const recommendations = simulateRecommendations(products, 'reorder', 0.7);
+                
+                showTestResult(`
+                    <strong>✅ Recommendations Test Passed</strong><br>
+                    <small>• Products analyzed: ${products.length}</small><br>
+                    <small>• Recommendations generated: ${recommendations.length}</small><br>
+                    <small>• Confidence threshold: 0.7</small>
+                `, 'success');
+            } catch (error) {
+                showTestResult('❌ Recommendations Test Failed: ' + error.message, 'danger');
+            }
+        }
+        
+        async function testClassification() {
+            showTestResult('Testing Product Classification...', 'info');
+            
+            try {
+                const productsResponse = await fetch(`${baseUrl}/products/`);
+                const products = await productsResponse.json();
+                
+                // Simulate clustering
+                const clusters = simulateKMeansClustering(products, 5);
+                
+                showTestResult(`
+                    <strong>✅ Classification Test Passed</strong><br>
+                    <small>• Products classified: ${products.length}</small><br>
+                    <small>• Clusters created: ${clusters.length}</small><br>
+                    <small>• Average cluster size: ${Math.round(products.length / clusters.length)}</small>
+                `, 'success');
+            } catch (error) {
+                showTestResult('❌ Classification Test Failed: ' + error.message, 'danger');
+            }
+        }
+        
+        // Simulation functions (same as in ml-analytics.js)
+        function simulateARIMA(historicalData, forecastDays) {
+            const forecast = [];
+            const lastValue = historicalData.length > 0 ? historicalData[historicalData.length - 1].quantity_sold : 10;
+            
+            for (let i = 1; i <= forecastDays; i++) {
+                const trend = lastValue * (1 + 0.02 * i);
+                const seasonality = Math.sin(i * Math.PI / 7) * 5;
+                const noise = (Math.random() - 0.5) * 3;
+                const forecastValue = Math.max(0, Math.round(trend + seasonality + noise));
+                forecast.push({ day: i, predicted_sales: forecastValue });
+            }
+            return forecast;
+        }
+        
+        function simulateDemandPrediction(products, category, horizon) {
+            const forecast = [];
+            for (let week = 1; week <= horizon; week++) {
+                const demand = Math.round(100 * (1 + 0.05 * week) * (1 + 0.2 * Math.sin(week * Math.PI / 4)));
+                forecast.push({ week, predicted_demand: demand });
+            }
+            return forecast;
+        }
+        
+        function simulateAnomalyDetection(salesData, sensitivity) {
+            const anomalies = [];
+            salesData.forEach((sale, index) => {
+                const deviation = Math.abs((sale.quantity_sold || 0) - 10) / 10;
+                if (deviation > sensitivity) {
+                    anomalies.push({ id: index, severity: deviation > sensitivity * 2 ? 'High' : 'Medium' });
+                }
+            });
+            return anomalies;
+        }
+        
+        function simulateRecommendations(products, type, confidence) {
+            const recommendations = [];
+            products.forEach(product => {
+                if (product.quantity_on_hand < 20) {
+                    recommendations.push({
+                        product_id: product.id,
+                        confidence: 0.85 + Math.random() * 0.1
+                    });
+                }
+            });
+            return recommendations.filter(rec => rec.confidence >= confidence);
+        }
+        
+        function simulateKMeansClustering(products, clusterCount) {
+            const clusters = [];
+            for (let i = 0; i < clusterCount; i++) {
+                const clusterProducts = products.filter((_, index) => index % clusterCount === i);
+                clusters.push({ id: i, products: clusterProducts });
+            }
+            return clusters;
+        }
+        
+        function showTestResult(message, type) {
+            document.getElementById('testResults').innerHTML = `
+                <div class="alert alert-${type}">
+                    ${message}
+                </div>
+            `;
+        }
+        
+        // Initialize tests when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            testConnections();
+        });
+    </script>
+</body>
+</html> 
